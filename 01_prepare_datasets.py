@@ -91,21 +91,30 @@ def parse_fimo(fimo_file, motif_to_tfs):
     return tf_name_hits, tf_to_sequences
 
 
-def parse_motif_mapping(meme_files, target_tfs):
-    """Build motif_id -> [tf_name] from one or more .meme files."""
+def parse_motif_mapping(meme_files, target_tfs=None):
     motif_to_tfs = defaultdict(list)
+
     for path in meme_files:
         with open(path) as fh:
             for line in fh:
                 if not line.startswith("MOTIF"):
                     continue
+
                 parts = line.strip().split()
                 motif_id = parts[1]
                 full_name = parts[2].split(".")[-1].upper()
                 name_components = re.split(r"::|[\(\)]", full_name)
+
                 for comp in name_components:
-                    if comp in target_tfs:
+
+                    # FULL MODE → accept everything
+                    if target_tfs is None:
                         motif_to_tfs[motif_id].append(comp)
+
+                    # FILTER MODE → restrict
+                    elif comp in target_tfs:
+                        motif_to_tfs[motif_id].append(comp)
+
     return motif_to_tfs
 
 
@@ -285,7 +294,7 @@ def main():
     parser.add_argument("--fasta",       required=True,  help="Input FASTA (augmented train+test)")
     parser.add_argument("--fimo",        required=True,  help="FIMO output .tsv")
     parser.add_argument("--meme",        required=True,  nargs="+", help="MEME motif file(s) (for TF name mapping)")
-    parser.add_argument("--tf_list",     required=True,  nargs="+", help="Text file(s) with target TF names (one per line)")
+    parser.add_argument("--tf_list",nargs="*",default=[],help="optional TF list")
     parser.add_argument("--output_dir",  required=True,  help="Output directory for FASTA datasets")
     parser.add_argument("--strategy",    default="shuffle",
                         choices=["shuffle", "snp", "snp_scan"],
@@ -300,14 +309,28 @@ def main():
     args = parser.parse_args()
 
     # Load target TF names
-    target_tfs = set()
-    for path in args.tf_list:
-        with open(path) as fh:
-            target_tfs.update(l.strip().upper() for l in fh if l.strip())
-    log.info(f"Loaded {len(target_tfs)} target TFs")
+    # ─────────────────────────────────────────────
+    # FIX: empty TF list = FULL MODE
+    # ─────────────────────────────────────────────
+
+    # Load target TF names
+    if args.tf_list is None or len(args.tf_list) == 0:
+        log.info("Loaded 0 target TFs → FULL MOTIF MODE")
+        use_all_motifs = True
+        target_tfs = None
+    else:
+        log.info(f"Loaded {len(args.tf_list)} target TFs")
+        use_all_motifs = False
+        target_tfs = set()
+
+        for path in args.tf_list:
+            with open(path) as f:
+                target_tfs.update(l.strip().upper() for l in f if l.strip())
+
+    log.info(f"Final TF set size: {0 if target_tfs is None else len(target_tfs)}")
 
     # Build motif → TF name mapping
-    motif_to_tfs = parse_motif_mapping(args.meme, target_tfs)
+    motif_to_tfs = parse_motif_mapping(args.meme, target_tfs=None)
     log.info(f"Mapped {len(motif_to_tfs)} JASPAR motif IDs to TF names")
 
     # Load sequences

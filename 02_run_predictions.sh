@@ -18,8 +18,8 @@
 set -euo pipefail
 
 # ── EDIT THESE ──────────────────────────────────────────────────────────────
-ROOT="/home/ada_h/human_legnet/empra_data/only_human_filtered/data_filtered_enhancers_not/cv10_huber_loss"
-PREDICT_SCRIPT="/home/ada_h/human_legnet/human_legnet-main/fasta_predict.py"
+ROOT="/home/ada_h/home/ada_h/human_legnet/empra_data/only_human_filtered/data_filtered_enhancers_not/cv10_huber_loss"
+PREDICT_SCRIPT="/home/ada_h/human_legnet-main/fasta_predict.py"
 CONFIG="$ROOT/config.json"
 THRESHOLD=0.6
 # ─────────────────────────────────────────────────────────────────────────────
