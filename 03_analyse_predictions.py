@@ -293,9 +293,24 @@ def main():
             return
 
         plot_df, stats_df = compute_stats(df_base, mut_preds, rand_preds, tf_to_seqs)
-        stats_df.to_csv(stats_csv, index=False)
-        print(stats_df.sort_values("effect_size", ascending=False).to_string(index=False))
 
+        if stats_df.empty:
+            print("No statistics generated.")
+
+            stats_df = pd.DataFrame(columns=[
+                "TF",
+                "n",
+                "mean_delta_motif",
+                "mean_delta_random",
+                "p_value",
+                "effect_size",
+                "p_adj",
+                "significant",
+            ])
+
+        stats_df.to_csv(stats_csv, index=False)
+
+        print(stats_df.sort_values("effect_size", ascending=False).to_string(index=False))
         plot_comparison(
             plot_df, stats_df,
             title="TF motif perturbation vs matched random",

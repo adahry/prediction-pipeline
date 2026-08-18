@@ -38,15 +38,15 @@ set -euo pipefail
 
 # ── USER CONFIG ──────────────────────────────────────────────────────────────
 
-FASTA="/home/ada_h/all_motifs/X_test_human_mpra_single_object_filtered_enhancers_not.fasta"
+FASTA="/home/ada_h/atac-seq/huberloss_cv10/human_atac_sequence_220_enhancers.fasta"
 
-BASELINE="/home/ada_h/all_motifs/ensemble_avg_averaged_forward.txt"
+BASELINE="/home/ada_h/atac-seq/huberloss_cv10/atac_seq_huberlosscv10_averaged_filtered_predictions.txt"
 
 MEME_CHUNK_DIR="/home/ada_h/all_motifs/motif_chunks"
 
-FIMO_CHUNK_DIR="/home/ada_h/all_motifs/fimo_chunks"
+FIMO_CHUNK_DIR="/home/ada_h/atac-seq/huberloss_cv10/fimo_chunks"
 
-WORK_DIR="/home/ada_h/all_motifs/pipeline_results/pipeline_run_allvertebrates"
+WORK_DIR="/home/ada_h/atac-seq/huberloss_cv10/pipeline_results/pipeline_run_allvertebrates"
 
 
 STRATEGY="${1:-shuffle}"
